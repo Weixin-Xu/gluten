@@ -121,7 +121,6 @@ class GlutenConan(ConanFile):
             or self.options.build_tests
             or self.options.build_benchmarks
         ):
-            self.options[bolt].enable_test = True
             self.options[bolt].enable_testutil = True
 
     def generate(self):
