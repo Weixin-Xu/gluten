@@ -1,0 +1,56 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#    http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+name: Bolt backend PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bolt-backend-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  resolve:
+    # External forks validate on their own registered runners.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      bolt_sha: ${{ steps.bolt.outputs.sha }}
+    steps:
+      - id: bolt
+        name: Resolve Bolt main
+        shell: bash
+        run: |
+          sha=$(git ls-remote https://github.com/bytedance/bolt.git refs/heads/main | cut -f1)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: resolve
+    uses: ./.github/workflows/bolt_backend_x86.yml
+    with:
+      mode: full
+      bolt_repository: bytedance/bolt
+      bolt_sha: ${{ needs.resolve.outputs.bolt_sha }}
+      gluten_repository: ${{ github.event.pull_request.head.repo.full_name }}
+      gluten_sha: ${{ github.event.pull_request.head.sha }}
+      helper_repository: ${{ github.event.pull_request.head.repo.full_name }}
+      helper_sha: ${{ github.event.pull_request.head.sha }}

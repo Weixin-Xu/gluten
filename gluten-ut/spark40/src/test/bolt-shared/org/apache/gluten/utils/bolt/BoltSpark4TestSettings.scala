@@ -68,6 +68,7 @@ abstract class BoltSpark4TestSettings extends BackendTestSettings {
   enableSuite[org.apache.spark.sql.GlutenDataFrameTransposeSuite]
   enableSuite[org.apache.spark.sql.GlutenDataFrameTungstenSuite]
   enableSuite[org.apache.spark.sql.GlutenDataFrameWindowFramesSuite]
+  enableSuite[org.apache.spark.sql.GlutenDecimalRoundSuite]
   enableSuite[org.apache.spark.sql.GlutenDataFrameWindowFunctionsSuite]
   enableSuite[org.apache.spark.sql.GlutenDataFrameWriterV2Suite]
   enableSuite[org.apache.spark.sql.GlutenDatasetAggregatorSuite]
